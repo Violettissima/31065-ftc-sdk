@@ -85,7 +85,7 @@ public class BiobuzzAutoExpanded extends OpMode {
             case SPIN_UP_B1:
                 if(isFirstRun) {
                     flywheel.setState(Flywheel.State.CLOSED);
-                    intake.set(Intake.State.FEED);
+                    intake.setManual(Intake.State.FEED);
                 } else if(stateTimer.seconds() > 4 || flywheel.isAtSpeed()) {
                     setState(State.SHOOT_B1);
                 }
@@ -93,7 +93,7 @@ public class BiobuzzAutoExpanded extends OpMode {
             case SHOOT_B1:
                 if(isFirstRun) {
                     flywheel.setState(Flywheel.State.SHOOTING);
-                    intake.set(Intake.State.FEED);
+                    intake.setManual(Intake.State.FEED);
                 } else if(stateTimer.seconds() > 2) {
                     setState(State.DRIVE_B1G1);
                 }
@@ -101,7 +101,7 @@ public class BiobuzzAutoExpanded extends OpMode {
             case DRIVE_B1G1:
                 if(isFirstRun) {
                     flywheel.setState(Flywheel.State.IDLE);
-                    intake.set(Intake.State.IDLE);
+                    intake.setManual(Intake.State.IDLE);
                     follower.follow(Paths.bg1());
                 } else if(!follower.isBusy()) {
                     setState(State.DRIVE_G1G2);
@@ -109,15 +109,15 @@ public class BiobuzzAutoExpanded extends OpMode {
                 break;
             case DRIVE_G1G2:
                 if(isFirstRun) {
-                    intake.set(Intake.State.RUN);
+                    intake.setManual(Intake.State.RUN);
                     follower.follow(Paths.g1g2());
-                } else if(stateTimer.seconds() >= 7) {
+                } else if(stateTimer.seconds() >= 3) {
                     setState(State.DRIVE_G2A1);
                 }
                 break;
             case DRIVE_G2A1:
                 if(isFirstRun) {
-                    intake.set(Intake.State.IDLE);
+                    intake.setManual(Intake.State.IDLE);
                     follower.follow(Paths.g2a());
                 } else if(!follower.isBusy()) {
                     setState(State.SPIN_UP_A1);
@@ -126,7 +126,7 @@ public class BiobuzzAutoExpanded extends OpMode {
             case SPIN_UP_A1:
                 if(isFirstRun) {
                     flywheel.setState(Flywheel.State.CLOSED);
-                    intake.set(Intake.State.IDLE);
+                    intake.setManual(Intake.State.IDLE);
                 } else if(stateTimer.seconds() > 3 || flywheel.isAtSpeed()) {
                     setState(State.SHOOT_A1);
                 }
@@ -134,7 +134,7 @@ public class BiobuzzAutoExpanded extends OpMode {
             case SHOOT_A1:
                 if(isFirstRun) {
                     flywheel.setState(Flywheel.State.SHOOTING);
-                    intake.set(Intake.State.FEED);
+                    intake.setManual(Intake.State.FEED);
                 } else if(stateTimer.seconds() > 2) {
                     setState(State.DRIVE_A1Y1);
                 }
@@ -142,7 +142,7 @@ public class BiobuzzAutoExpanded extends OpMode {
             case DRIVE_A1Y1:
                 if(isFirstRun) {
                     flywheel.setState(Flywheel.State.IDLE);
-                    intake.set(Intake.State.IDLE);
+                    intake.setManual(Intake.State.IDLE);
                     intake.setFlowerIntaking(true);
                     follower.follow(Paths.ay1());
                 } else if(!follower.isBusy()) {
@@ -151,16 +151,16 @@ public class BiobuzzAutoExpanded extends OpMode {
                 break;
             case DRIVE_Y1Y2:
                 if(isFirstRun) {
-                    intake.set(Intake.State.RUN);
+                    intake.setManual(Intake.State.RUN);
                     follower.follow(Paths.y1y2());
-                } else if(stateTimer.seconds() > 5) {
+                } else if(stateTimer.seconds() > 3) {
                     setState(State.DRIVE_Y2A2);
                 }
                 break;
             case DRIVE_Y2A2:
                 if(isFirstRun) {
                     intake.setFlowerIntaking(false);
-                    intake.set(Intake.State.IDLE);
+                    intake.setManual(Intake.State.IDLE);
                     follower.follow(Paths.y2a());
                 } else if(!follower.isBusy()) {
                     setState(State.SPIN_UP_A2);
@@ -169,7 +169,7 @@ public class BiobuzzAutoExpanded extends OpMode {
             case SPIN_UP_A2:
                 if(isFirstRun) {
                     flywheel.setState(Flywheel.State.CLOSED);
-                    intake.set(Intake.State.FEED);
+                    intake.setManual(Intake.State.FEED);
                 } else if(stateTimer.seconds() > 4 || flywheel.isAtSpeed()) {
                     setState(State.SHOOT_A2);
                 }
@@ -177,14 +177,15 @@ public class BiobuzzAutoExpanded extends OpMode {
             case SHOOT_A2:
                 if(isFirstRun) {
                     flywheel.setState(Flywheel.State.SHOOTING);
-                    intake.set(Intake.State.FEED);
+                    intake.setManual(Intake.State.FEED);
                 } else if(stateTimer.seconds() > 2) {
                     setState(State.DRIVE_PARK);
                 }
                 break;
             case DRIVE_PARK:
                 if(isFirstRun) {
-                    intake.set(Intake.State.IDLE);
+                    flywheel.setState(Flywheel.State.IDLE);
+                    intake.setManual(Intake.State.IDLE);
                     follower.follow(Paths.ap());
                 }
                 break;

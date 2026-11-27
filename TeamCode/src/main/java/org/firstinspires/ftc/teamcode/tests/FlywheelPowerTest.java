@@ -17,9 +17,9 @@ public class FlywheelPowerTest extends OpMode {
     double hoodPos = 0;
     double minSpeed = 100000000;
     Intake intake = new Intake();
-    private final double P = 1.5;
-    private final double F = 0.38;
-    private final double C = 0.09;
+    private final double P = 2;
+    private final double F = 0.37;
+    private final double C = 0.08;
     private final double GATE_CLOSE_POS = 0.25;
     private final double GATE_OPEN_POS = 0.4;
     private int speed = 700;
@@ -58,11 +58,11 @@ public class FlywheelPowerTest extends OpMode {
         minSpeed = Math.min(minSpeed, motor.getVelocity());
 
         if(shooting) {
-            intake.set(Intake.State.FEED);
+            intake.setManual(Intake.State.FEED);
         } else if(gamepad1.right_trigger > 0) {
-            intake.set(Intake.State.RUN, gamepad1.right_trigger);
+            intake.setManual(Intake.State.RUN, gamepad1.right_trigger);
         } else {
-            intake.set(Intake.State.IDLE);
+            intake.setManual(Intake.State.IDLE);
         }
 
         if(gamepad1.dpadUpWasPressed()) {
@@ -127,7 +127,6 @@ public class FlywheelPowerTest extends OpMode {
     }
 
     private void setHoodPos(double degrees) {
-        degrees = Range.clip(degrees, 0, 15);
         hood.setPosition(degrees * 0.027 + 0.162);
     }
 }

@@ -80,7 +80,7 @@ public class HelperAuto extends OpMode {
             case SPIN_UP:
                 if(isFirstRun) {
                     flywheel.setState(Flywheel.State.CLOSED);
-                    intake.set(Intake.State.FEED);
+                    intake.setManual(Intake.State.FEED);
                 } else if(stateTimer.seconds() > 4 || flywheel.isAtSpeed()) {
                     setState(State.SHOOT);
                 }
@@ -88,7 +88,7 @@ public class HelperAuto extends OpMode {
             case SHOOT:
                 if(isFirstRun) {
                     flywheel.setState(Flywheel.State.SHOOTING);
-                    intake.set(Intake.State.FEED);
+                    intake.setManual(Intake.State.FEED);
                 } else if(stateTimer.seconds() > 2) {
                     setState(State.PARK);
                 }
@@ -97,7 +97,7 @@ public class HelperAuto extends OpMode {
                 if(isFirstRun) {
                     flywheel.setState(Flywheel.State.IDLE);
                     follower.follow(Paths.ap());
-                    intake.set(Intake.State.IDLE);
+                    intake.setManual(Intake.State.IDLE);
                 }
                 break;
         }

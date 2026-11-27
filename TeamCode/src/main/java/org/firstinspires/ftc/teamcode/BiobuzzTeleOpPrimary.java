@@ -14,7 +14,7 @@ import org.firstinspires.ftc.teamcode.mechanisms.Turret;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @TeleOp
-public class BiobuzzTeleOpOneDriver extends OpMode {
+public class BiobuzzTeleOpPrimary extends OpMode {
 
     private Follower follower;
     private final Flywheel flywheel = new Flywheel();
@@ -22,7 +22,6 @@ public class BiobuzzTeleOpOneDriver extends OpMode {
     private final Turret turret = new Turret();
     private final ElapsedTime gateDelay = new ElapsedTime();
     private boolean shooting = false;
-    private boolean flywheelInterrupted = true;
     private double speed = 1;
     private boolean shooterLocked = false;
 
@@ -48,67 +47,20 @@ public class BiobuzzTeleOpOneDriver extends OpMode {
         double y = follower.pose().y();
         double h = Math.toDegrees(follower.pose().heading());
 
-        if(!shooterLocked) {
-            if (y < 48) {
-                flywheel.setTracking(Flywheel.Tracking.TRACK_B);
-                turret.setTracking(Turret.Tracking.TRACK_B);
-            } else if (y > 96) {
-                flywheel.setTracking(Flywheel.Tracking.TRACK_A);
-                turret.setTracking(Turret.Tracking.TRACK_A);
+        if(gamepad1.aWasPressed()) {
+            gateDelay.reset();
+            shooting = true;
+        } else if(gamepad1.a) {
+            if(gateDelay.seconds() >= 0.3) {
+                flywheel.setState(Flywheel.State.SHOOTING);
             }
-        }
-
-        if(gamepad1.back) {
-            if(gamepad1.yWasPressed()) {
-                flywheel.addOffset(50);
-            } else if(gamepad1.aWasReleased()) {
-                flywheel.addOffset(-50);
-            } else if(gamepad1.xWasPressed()) {
-                turret.addOffset(10);
-            } else if(gamepad1.bWasPressed()) {
-                turret.addOffset(-10);
-            }
-        } else {
-            if(gamepad1.aWasPressed()) {
-                gateDelay.reset();
-                shooting = true;
-            } else if(gamepad1.a) {
-                if(gateDelay.seconds() >= 0.3) {
-                    flywheel.setState(Flywheel.State.SHOOTING);
-                }
-            } else if(gamepad1.aWasReleased()) {
-                flywheel.setState(Flywheel.State.CLOSED);
-                shooting = false;
-            } else if(gamepad1.dpadUpWasPressed()) {
-                flywheel.setState(Flywheel.State.CLOSED);
-            } else if(gamepad1.dpadDownWasPressed()) {
-                flywheel.setState(Flywheel.State.IDLE);
-            }
-        }
-
-        if(shooting) {
-            intake.set(Intake.State.FEED);
-        } else {
-            intake.setAuto();
+        } else if(gamepad1.aWasReleased()) {
+            flywheel.setState(Flywheel.State.CLOSED);
+            shooting = false;
         }
 
         if(gamepad1.bWasPressed()) {
-            intake.setFlowerIntaking(true);
-        } else if (gamepad1.bWasReleased()) {
-            intake.setFlowerIntaking(false);
-        }
-
-        if(gamepad1.yWasPressed()) {
-            shooterLocked = !shooterLocked;
-            if(shooterLocked) {
-                flywheel.setTracking(Flywheel.Tracking.LOCKED);
-                turret.setTracking(Turret.Tracking.LOCKED);
-            }
-        }
-
-        if(gamepad1.x) {
-            Pose resetPose = new Pose(9, 9, Math.toRadians(90));
-            follower.setPose(resetPose);
+            intake.setFlowerIntaking(!intake.getFlowerIntaking());
         }
 
         DrivePowers powers = ManualDrive.fieldCentric(
@@ -119,6 +71,60 @@ public class BiobuzzTeleOpOneDriver extends OpMode {
         );
         follower.manual(powers);
 
+        if(gamepad2.back) {
+            if (gamepad2.yWasPressed()) {
+                flywheel.addOffset(50);
+            } else if (gamepad2.aWasPressed()) {
+                flywheel.addOffset(-50);
+            } else if (gamepad2.xWasPressed()) {
+                turret.addOffset(10);
+            } else if (gamepad2.bWasPressed()) {
+                turret.addOffset(-10);
+            }
+        } else {
+            if (gamepad2.dpadUpWasPressed()) {
+                flywheel.setState(Flywheel.State.CLOSED);
+            } else if (gamepad2.dpadDownWasPressed()) {
+                flywheel.setState(Flywheel.State.IDLE);
+            }
+
+            if (gamepad2.yWasPressed()) {
+                shooterLocked = !shooterLocked;
+                if (shooterLocked) {
+                    flywheel.setTracking(Flywheel.Tracking.LOCKED);
+                    turret.setTracking(Turret.Tracking.LOCKED);
+                }
+            }
+
+            if(gamepad2.right_stick_button) {
+                Pose resetPose = new Pose(9, 9, 0);
+                follower.setPose(resetPose);
+            } else if(gamepad2.left_stick_button) {
+                Pose resetPose = new Pose(9, 59, Math.toRadians(0));
+                follower.setPose(resetPose);
+            }
+        }
+
+        if(shooting) {
+            intake.setManual(Intake.State.FEED);
+        } else if(gamepad2.right_trigger > 0) {
+            intake.setManual(Intake.State.RUN);
+        } else if(gamepad2.left_trigger > 0) {
+            intake.setManual(Intake.State.FULL_EJECT);
+        } else {
+            intake.setAuto();
+        }
+
+        if(!shooterLocked) {
+            if(y < 48) {
+                flywheel.setTracking(Flywheel.Tracking.TRACK_B);
+                turret.setTracking(Turret.Tracking.TRACK_B);
+            } else if(y > 96) {
+                flywheel.setTracking(Flywheel.Tracking.TRACK_A);
+                turret.setTracking(Turret.Tracking.TRACK_A);
+            }
+        }
+
         follower.update();
         intake.update();
         flywheel.update(x, y, h);
@@ -127,6 +133,5 @@ public class BiobuzzTeleOpOneDriver extends OpMode {
         telemetry.addData("x", x);
         telemetry.addData("y", y);
         telemetry.addData("h", h);
-        telemetry.addData("robot velocity", follower.velocity());
     }
 }

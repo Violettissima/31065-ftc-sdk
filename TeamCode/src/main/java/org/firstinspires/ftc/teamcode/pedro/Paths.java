@@ -8,16 +8,16 @@ public class Paths {
 
     private static final PoseFactory poseFactory = PoseFactory.degrees();
 
-    public static final Pose A = poseFactory.of(60, 132, -90);
+    public static final Pose A = poseFactory.of(61, 133, -90);
     public static final Pose B = poseFactory.of(58, 9, 90);
-    public static final Pose G1 = poseFactory.of(30, 9, 180);
-    public static final Pose G2 = poseFactory.of(9, 9, 180);
+    public static final Pose G1 = poseFactory.of(30, 8, 180);
+    public static final Pose G2 = poseFactory.of(9, 8, 180);
     public static final Pose P = poseFactory.of(12, 96, 90);
     public static final Pose S = poseFactory.of(9, 80, 90);
     public static final Pose X1 = poseFactory.of(20, 48, 180);
     public static final Pose X2 = poseFactory.of(15, 48, 180);
-    public static final Pose Y1 = poseFactory.of(47, 121, 90);
-    public static final Pose Y2 = poseFactory.of(47, 126, 90);
+    public static final Pose Y1 = poseFactory.of(47, 124, 90);
+    public static final Pose Y2 = poseFactory.of(47, 130, 90);
 
     private static final Pose APC1 = poseFactory.of(59, 109, 0);
     private static final Pose AY1C1 = poseFactory.of(63, 119, 0);
@@ -48,7 +48,7 @@ public class Paths {
         return com.pedropathing.api.Paths.line(B, X1).linear(B, X1);
     }
     public static Path g1g2() {
-        return com.pedropathing.api.Paths.line(G1, G2).tangent().with(Constants.foresightConfig.maxPathSpeed.at(0.2));
+        return com.pedropathing.api.Paths.line(G1, G2).tangent().with(Constants.foresightConfig.maxPathSpeed.at(0.4));
     }
     public static Path g2a() {
         return com.pedropathing.api.Paths.curve(G2, G2AC1, G2AC2, G2AC3, A).linear(G2, A);

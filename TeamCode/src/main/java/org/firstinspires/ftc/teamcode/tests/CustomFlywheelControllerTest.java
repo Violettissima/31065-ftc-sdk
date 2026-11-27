@@ -4,6 +4,8 @@ import com.qualcomm.robotcore.eventloop.opmode.OpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 import com.qualcomm.robotcore.hardware.DcMotor;
 import com.qualcomm.robotcore.hardware.DcMotorEx;
+import com.qualcomm.robotcore.hardware.VoltageSensor;
+import com.qualcomm.robotcore.util.Range;
 
 @TeleOp
 public class CustomFlywheelControllerTest extends OpMode {
@@ -14,13 +16,14 @@ public class CustomFlywheelControllerTest extends OpMode {
     double[] stepSizes = {1, 0.1, 0.01, 0.001};
     int stepIndex = 0;
     private DcMotorEx motor;
+    private VoltageSensor batterySensor;
 
     @Override
     public void init() {
         motor = hardwareMap.get(DcMotorEx.class, "flywheel");
         motor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         motor.setMode(DcMotor.RunMode.RUN_WITHOUT_ENCODER);
-        motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.FLOAT);
+        batterySensor = hardwareMap.get(VoltageSensor.class, "Control Hub");
         telemetry.addLine("Initialized");
     }
 
@@ -79,6 +82,8 @@ public class CustomFlywheelControllerTest extends OpMode {
         double currentSpeed = motor.getVelocity();
         double error = target - currentSpeed;
         telemetry.addData("error", error);
-        motor.setPower((p *  error + f * target) / 1000 + c);
+        double currentVoltage = batterySensor.getVoltage();
+        double voltageOffset = Range.clip(((12 / currentVoltage) * 1.1), 1, 1.5);
+        motor.setPower(((p *  error + f * target) / 1000 + c) * voltageOffset);
     }
 }

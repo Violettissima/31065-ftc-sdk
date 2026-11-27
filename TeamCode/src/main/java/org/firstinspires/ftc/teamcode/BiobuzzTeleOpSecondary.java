@@ -14,7 +14,7 @@ import org.firstinspires.ftc.teamcode.mechanisms.Turret;
 import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @TeleOp
-public class BiobuzzTeleOp extends OpMode {
+public class BiobuzzTeleOpSecondary extends OpMode {
 
     private Follower follower;
     private final Flywheel flywheel = new Flywheel();
@@ -22,7 +22,6 @@ public class BiobuzzTeleOp extends OpMode {
     private final Turret turret = new Turret();
     private final ElapsedTime gateDelay = new ElapsedTime();
     private boolean shooting = false;
-    private boolean flywheelInterrupted = true;
     private double speed = 1;
     private boolean shooterLocked = false;
 
@@ -87,27 +86,13 @@ public class BiobuzzTeleOp extends OpMode {
         }
 
         if(shooting) {
-            intake.set(Intake.State.FEED);
+            intake.setManual(Intake.State.FEED);
+        } else if(gamepad2.right_trigger > 0) {
+            intake.setManual(Intake.State.RUN);
+        } else if(gamepad2.left_trigger > 0) {
+            intake.setManual(Intake.State.FULL_EJECT);
         } else {
-            if(gamepad2.right_trigger > 0) {
-                intake.set(Intake.State.RUN, gamepad2.right_trigger);
-            } else if(gamepad2.left_trigger > 0) {
-                intake.set(Intake.State.PARTIAL_EJECT);
-            } else if(gamepad2.right_stick_button) {
-                intake.set(Intake.State.FULL_EJECT);
-            } else {
-                intake.set(Intake.State.IDLE);
-            }
-
-            if(intake.getState() != Intake.State.IDLE && flywheel.getState() == Flywheel.State.CLOSED) {
-                flywheel.setState(Flywheel.State.IDLE);
-                flywheelInterrupted = true;
-            } else if(intake.getState() == Intake.State.IDLE){
-                if(flywheelInterrupted) {
-                    flywheel.setState(Flywheel.State.CLOSED);
-                    flywheelInterrupted = false;
-                }
-            }
+            intake.setAuto();
         }
 
         if(gamepad2.bWasPressed()) {
@@ -130,8 +115,11 @@ public class BiobuzzTeleOp extends OpMode {
             }
         }
 
-        if(gamepad1.a) {
-            Pose resetPose = new Pose(9, 9, Math.toRadians(90));
+        if(gamepad2.right_stick_button) {
+            Pose resetPose = new Pose(9, 9, 0);
+            follower.setPose(resetPose);
+        } else if(gamepad2.left_stick_button) {
+            Pose resetPose = new Pose(9, 59, Math.toRadians(0));
             follower.setPose(resetPose);
         }
 

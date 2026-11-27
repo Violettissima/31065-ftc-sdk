@@ -9,8 +9,7 @@ public class DummyAuto extends OpMode {
 
     @Override
     public void init() {
-        Pose startPose = new Pose(9, 9, Math.toRadians(90));
-        OpModeStorage.savedPose = startPose;
+        OpModeStorage.savedPose = new Pose(9, 9, Math.toRadians(90));
     }
 
     @Override
