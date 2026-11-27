@@ -12,9 +12,9 @@ import org.firstinspires.ftc.robotcore.external.Telemetry;
 
 public class Flywheel {
 
-    private final double P = 1.5;
-    private final double F = 0.38;
-    private final double C = 0.09;
+    private final double P = 2;
+    private final double F = 0.37;
+    private final double C = 0.08;
     private final double SPEED_TOLERANCE = 20;
     private final double GATE_CLOSE_POS = 0.18;
     private final double GATE_OPEN_POS = 0.4;
@@ -58,8 +58,6 @@ public class Flywheel {
         if(state != State.IDLE) {
             double shooterX = x - 5 * Math.cos(Math.toRadians(h));
             double shooterY = y - 5 * Math.sin(Math.toRadians(h));
-            telemetry.addData("shooter x", shooterX);
-            telemetry.addData("shooter y", shooterY);
             double relativeX;
             double relativeY;
             double distance;
@@ -77,14 +75,12 @@ public class Flywheel {
                     track(distance);
                     break;
                 case LOCKED:
-                    runFlywheel(1240 + speedOffset);
-                    setHoodPos(9);
+                    runFlywheel(1820 + speedOffset);
+                    setHoodPos(12);
             }
         } else {
             motor.setPower(0);
         }
-
-        telemetry.addData("tracking", tracking);
     }
 
     public void init(HardwareMap hardwareMap, Telemetry telemetry) {
@@ -101,9 +97,9 @@ public class Flywheel {
     }
 
     public void track(double distance) {
-        int ticks = 1240;
+        int ticks = (int) (-0.000972603 * Math.pow(distance, 3) + 0.103539 * Math.pow(distance, 2) + 5.17671 * distance + 1423.89282);
         runFlywheel(ticks);
-        double hoodAngle = 9;
+        double hoodAngle = 0.000665896 * Math.pow(distance, 3) - 0.106532 * Math.pow(distance, 2) + 5.67555 * distance - 88.68504;
         setHoodPos(hoodAngle);
     }
 
