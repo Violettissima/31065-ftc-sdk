@@ -13,10 +13,12 @@ import org.firstinspires.ftc.robotcore.external.navigation.DistanceUnit;
 
 public class Intake {
 
+    private final double FILTER_STRENGTH = 0.9;
     private double speed = 0;
     private int possession = 0;
     private boolean flowerIntaking = false;
-    private final double[] detectionPoints = {1.6, 1.3, 2.0, 1.7};
+    private final double[] detectionPoints = {1.0, 1.3, 2.0, 1.2};
+    private final double[] filteredDistances = {2, 2, 2, 2};
     public enum State {
         RUN,
         FEED,
@@ -33,6 +35,7 @@ public class Intake {
     private DcMotor outerMotor;
     private DcMotor innerMotor;
     private CRServo leftRoller;
+    private CRServo rightRoller;
     private Servo flower;
     private final DistanceSensor[] distanceSensors = new DistanceSensor[4];
     private Telemetry telemetry;
@@ -40,16 +43,18 @@ public class Intake {
     public void update() {
         possession = 0;
         for(int i = 0; i < 4; i++) {
-            if (distanceSensors[i].getDistance(DistanceUnit.INCH) < detectionPoints[i]) {
+            filteredDistances[i] = FILTER_STRENGTH * filteredDistances[i] + (1 - FILTER_STRENGTH) * distanceSensors[i].getDistance(DistanceUnit.INCH);
+            if (filteredDistances[i] < detectionPoints[i]) {
                 possession++;
             }
         }
 
         if(mode == Mode.AUTO) {
+            speed = 1;
             if(possession >= 4) {
-                set(State.PARTIAL_EJECT);
+                state = State.PARTIAL_EJECT;
             } else {
-                set(State.RUN);
+                state = State.RUN;
             }
         }
 
@@ -58,26 +63,31 @@ public class Intake {
                 innerMotor.setPower(speed);
                 outerMotor.setPower(speed);
                 leftRoller.setPower(1);
+                rightRoller.setPower(1);
                 break;
             case FEED:
                 innerMotor.setPower(1);
-                outerMotor.setPower(-0.3);
+                outerMotor.setPower(0);
                 leftRoller.setPower(0);
+                rightRoller.setPower(0);
                 break;
             case PARTIAL_EJECT:
                 innerMotor.setPower(0.5);
                 outerMotor.setPower(-1);
                 leftRoller.setPower(0);
+                rightRoller.setPower(0);
                 break;
             case FULL_EJECT:
                 innerMotor.setPower(-1);
                 outerMotor.setPower(-1);
                 leftRoller.setPower(0);
+                rightRoller.setPower(0);
                 break;
             case IDLE:
                 innerMotor.setPower(0);
                 outerMotor.setPower(0);
                 leftRoller.setPower(0);
+                rightRoller.setPower(0);
                 break;
         }
 
@@ -98,8 +108,9 @@ public class Intake {
         outerMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         innerMotor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         leftRoller = hardwareMap.get(CRServo.class, "left_roller");
-        flower = hardwareMap.get(Servo.class, "flower");
         leftRoller.setDirection(DcMotor.Direction.REVERSE);
+        rightRoller = hardwareMap.get(CRServo.class, "right_roller");
+        flower = hardwareMap.get(Servo.class, "flower");
         distanceSensors[0] = hardwareMap.get(DistanceSensor.class, "color0");
         distanceSensors[1] = hardwareMap.get(DistanceSensor.class, "color1");
         distanceSensors[2] = hardwareMap.get(DistanceSensor.class, "color2");
@@ -107,24 +118,27 @@ public class Intake {
         this.telemetry = telemetry;
     }
 
-    public void set(State state, double speed) {
+    public void setManual(State state, double speed) {
         speed = Range.clip(speed, 0, 1);
         this.speed = speed;
         this.state = state;
-        this.mode = Mode.MANUAL;
+        mode = Mode.MANUAL;
     }
 
-    public void set(State state) {
-        this.speed = 1;
-        set(state, 1);
+    public void setManual(State state) {
+        setManual(state, 1);
     }
 
     public void setAuto() {
-        this.mode = Mode.AUTO;
+        mode = Mode.AUTO;
     }
 
     public void setFlowerIntaking(boolean flowerIntaking) {
         this.flowerIntaking = flowerIntaking;
+    }
+
+    public boolean getFlowerIntaking() {
+        return flowerIntaking;
     }
 
     public int getPossession() {
