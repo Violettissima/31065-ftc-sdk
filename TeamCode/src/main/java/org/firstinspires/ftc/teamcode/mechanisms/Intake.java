@@ -94,8 +94,12 @@ public class Intake {
         if(flowerIntaking) {
             flower.setPosition(1);
         } else {
-            flower.setPosition(0);
+            getFlower().setPosition(0);
         }
+    }
+
+    private Servo getFlower() {
+        return flower;
     }
 
     public void init(HardwareMap hardwareMap, Telemetry telemetry) {

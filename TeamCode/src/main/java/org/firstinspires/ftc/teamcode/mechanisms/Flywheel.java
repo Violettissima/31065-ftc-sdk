@@ -97,9 +97,9 @@ public class Flywheel {
     }
 
     public void track(double distance) {
-        int ticks = (int) (-0.000972603 * Math.pow(distance, 3) + 0.103539 * Math.pow(distance, 2) + 5.17671 * distance + 1423.89282);
+        int ticks = (int) ((1468.4846*Math.pow(1.00415, distance)));
         runFlywheel(ticks);
-        double hoodAngle = 0.000665896 * Math.pow(distance, 3) - 0.106532 * Math.pow(distance, 2) + 5.67555 * distance - 88.68504;
+        double hoodAngle = -0.000118078*Math.pow(distance, 3)+0.00989831*Math.pow(distance, 2)+0.292596*distance-14.1867;
         setHoodPos(hoodAngle);
     }
 

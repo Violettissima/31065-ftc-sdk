@@ -1,7 +1,11 @@
 package org.firstinspires.ftc.teamcode.mechanisms;
 
+import static com.sun.tools.javac.jvm.ByteCodes.error;
+
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
+import com.qualcomm.robotcore.hardware.PIDFCoefficients;
 import com.qualcomm.robotcore.util.Range;
 
 import org.firstinspires.ftc.robotcore.external.Telemetry;
@@ -11,7 +15,8 @@ public class Turret {
 
     private final int TICKS_PER_REV = 760;
     private double encoderOffset = 0;
-    private DcMotor motor;
+    private DcMotorEx motor;
+
     public enum Tracking {
         TRACK_A,
         TRACK_B,
@@ -43,11 +48,15 @@ public class Turret {
     }
 
     public void init(HardwareMap hardwareMap, Telemetry telemetry) {
-        motor = hardwareMap.get(DcMotor.class, "turret");
+        motor = hardwareMap.get(DcMotorEx.class, "turret");
         motor.setTargetPosition(0);
-        motor.setPower(0.3);
+        motor.setPower(0.7);
         motor.setMode(DcMotor.RunMode.STOP_AND_RESET_ENCODER);
         motor.setMode(DcMotor.RunMode.RUN_TO_POSITION);
+        motor.setPIDFCoefficients(
+            DcMotor.RunMode.RUN_TO_POSITION,
+            new PIDFCoefficients(15.0,0.0,0.0,0.0)
+        );
         motor.setZeroPowerBehavior(DcMotor.ZeroPowerBehavior.BRAKE);
         this.telemetry = telemetry;
     }
@@ -76,7 +85,8 @@ public class Turret {
 
 
     private void setAngle(double degrees) {
-        double safeDegrees = Range.clip(degrees, -135, 90);
-        motor.setTargetPosition((int) (safeDegrees / 360 * TICKS_PER_REV + encoderOffset));
+        double safeDegrees = Range.clip(degrees, -180, 150);
+        int targetPos = (int) (safeDegrees / 360 * TICKS_PER_REV + encoderOffset);
+        motor.setTargetPosition(targetPos);
     }
 }

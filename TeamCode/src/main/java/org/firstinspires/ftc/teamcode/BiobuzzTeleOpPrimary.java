@@ -15,7 +15,7 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @TeleOp
 public class BiobuzzTeleOpPrimary extends OpMode {
-
+    private final ElapsedTime FlowerTimer = new ElapsedTime();
     private Follower follower;
     private final Flywheel flywheel = new Flywheel();
     private final Intake intake = new Intake();
@@ -24,6 +24,8 @@ public class BiobuzzTeleOpPrimary extends OpMode {
     private boolean shooting = false;
     private double speed = 1;
     private boolean shooterLocked = false;
+
+    private boolean flowerUpDelay = false;
 
     @Override
     public void init() {
@@ -61,6 +63,23 @@ public class BiobuzzTeleOpPrimary extends OpMode {
 
         if(gamepad1.bWasPressed()) {
             intake.setFlowerIntaking(!intake.getFlowerIntaking());
+            flowerUpDelay = false;
+            if(shooterLocked == false) {
+                shooterLocked = true;
+            }else{
+                if(flowerUpDelay == false){
+                    FlowerTimer.reset();
+                    flowerUpDelay = true;
+                }
+            }
+        }
+        if(FlowerTimer.seconds() >= 0.5 && flowerUpDelay == true) {
+            shooterLocked = false;
+            flowerUpDelay = false;
+        }
+        if (shooterLocked) {
+            flywheel.setTracking(Flywheel.Tracking.LOCKED);
+            turret.setTracking(Turret.Tracking.LOCKED);
         }
 
         DrivePowers powers = ManualDrive.fieldCentric(
@@ -90,10 +109,6 @@ public class BiobuzzTeleOpPrimary extends OpMode {
 
             if (gamepad2.yWasPressed()) {
                 shooterLocked = !shooterLocked;
-                if (shooterLocked) {
-                    flywheel.setTracking(Flywheel.Tracking.LOCKED);
-                    turret.setTracking(Turret.Tracking.LOCKED);
-                }
             }
 
             if(gamepad2.right_stick_button) {
@@ -113,6 +128,11 @@ public class BiobuzzTeleOpPrimary extends OpMode {
             intake.setManual(Intake.State.FULL_EJECT);
         } else {
             intake.setAuto();
+            if(intake.getState() == Intake.State.RUN){
+                flywheel.setState(Flywheel.State.IDLE);
+            }else{
+                flywheel.setState(Flywheel.State.CLOSED);
+            }
         }
 
         if(!shooterLocked) {
@@ -129,7 +149,6 @@ public class BiobuzzTeleOpPrimary extends OpMode {
         intake.update();
         flywheel.update(x, y, h);
         turret.update(x, y, h);
-
         telemetry.addData("x", x);
         telemetry.addData("y", y);
         telemetry.addData("h", h);

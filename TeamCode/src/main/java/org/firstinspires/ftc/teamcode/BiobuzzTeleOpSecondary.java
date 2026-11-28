@@ -15,7 +15,8 @@ import org.firstinspires.ftc.teamcode.pedro.Constants;
 
 @TeleOp
 public class BiobuzzTeleOpSecondary extends OpMode {
-
+    private final ElapsedTime FlowerTimer = new ElapsedTime();
+    private boolean flowerUpDelay = false;
     private Follower follower;
     private final Flywheel flywheel = new Flywheel();
     private final Intake intake = new Intake();
@@ -24,6 +25,7 @@ public class BiobuzzTeleOpSecondary extends OpMode {
     private boolean shooting = false;
     private double speed = 1;
     private boolean shooterLocked = false;
+
 
     @Override
     public void init() {
@@ -84,7 +86,21 @@ public class BiobuzzTeleOpSecondary extends OpMode {
                 flywheel.setState(Flywheel.State.IDLE);
             }
         }
-
+        if(gamepad2.bWasPressed()) {
+            intake.setFlowerIntaking(true);
+            shooterLocked = true;
+            flowerUpDelay = false;
+        } else if (gamepad2.bWasReleased()) {
+           if(flowerUpDelay == false){
+               FlowerTimer.reset();
+               flowerUpDelay = true;
+           }
+            intake.setFlowerIntaking(false);
+        }
+        if(FlowerTimer.seconds() >= 0.5 && flowerUpDelay){
+            shooterLocked = false;
+            flowerUpDelay = false;
+        }
         if(shooting) {
             intake.setManual(Intake.State.FEED);
         } else if(gamepad2.right_trigger > 0) {
@@ -93,12 +109,11 @@ public class BiobuzzTeleOpSecondary extends OpMode {
             intake.setManual(Intake.State.FULL_EJECT);
         } else {
             intake.setAuto();
-        }
-
-        if(gamepad2.bWasPressed()) {
-            intake.setFlowerIntaking(true);
-        } else if (gamepad2.bWasReleased()) {
-            intake.setFlowerIntaking(false);
+            if(intake.getState() == Intake.State.RUN){
+                flywheel.setState(Flywheel.State.IDLE);
+            }else{
+                flywheel.setState(Flywheel.State.CLOSED);
+            }
         }
 
         if(gamepad1.leftTriggerWasPressed()) {
@@ -109,12 +124,11 @@ public class BiobuzzTeleOpSecondary extends OpMode {
 
         if(gamepad2.yWasPressed()) {
             shooterLocked = !shooterLocked;
-            if(shooterLocked) {
-                flywheel.setTracking(Flywheel.Tracking.LOCKED);
-                turret.setTracking(Turret.Tracking.LOCKED);
-            }
         }
-
+        if(shooterLocked) {
+            flywheel.setTracking(Flywheel.Tracking.LOCKED);
+            turret.setTracking(Turret.Tracking.LOCKED);
+        }
         if(gamepad2.right_stick_button) {
             Pose resetPose = new Pose(9, 9, 0);
             follower.setPose(resetPose);
