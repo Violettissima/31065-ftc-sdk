@@ -32,12 +32,12 @@ public class Turret {
         double relativeY;
         switch(tracking) {
             case TRACK_A:
-                relativeX = 58 - shooterX;
+                relativeX = 60 - shooterX;
                 relativeY = 86 - shooterY;
                 aim(relativeX, relativeY, h);
                 break;
             case TRACK_B:
-                relativeX = 58 - shooterX;
+                relativeX = 60 - shooterX;
                 relativeY = 54 - shooterY;
                 aim(relativeX, relativeY, h);
                 break;
@@ -85,7 +85,7 @@ public class Turret {
 
 
     private void setAngle(double degrees) {
-        double safeDegrees = Range.clip(degrees, -180, 150);
+        double safeDegrees = Range.clip(degrees, -190, 170);
         int targetPos = (int) (safeDegrees / 360 * TICKS_PER_REV + encoderOffset);
         motor.setTargetPosition(targetPos);
     }

@@ -128,11 +128,11 @@ public class BiobuzzTeleOpPrimary extends OpMode {
             intake.setManual(Intake.State.FULL_EJECT);
         } else {
             intake.setAuto();
-            if(intake.getState() == Intake.State.RUN){
+           /* if(intake.getState() == Intake.State.RUN){
                 flywheel.setState(Flywheel.State.IDLE);
             }else{
                 flywheel.setState(Flywheel.State.CLOSED);
-            }
+            }*/
         }
 
         if(!shooterLocked) {

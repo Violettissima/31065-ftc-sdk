@@ -102,7 +102,6 @@ public class Flywheel {
         double hoodAngle = -0.000118078*Math.pow(distance, 3)+0.00989831*Math.pow(distance, 2)+0.292596*distance-14.1867;
         setHoodPos(hoodAngle);
     }
-
     public void runFlywheel(int target) {
         int currentSpeed = (int) motor.getVelocity();
         int error = target - currentSpeed;
